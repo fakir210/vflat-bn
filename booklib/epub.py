@@ -308,6 +308,8 @@ def build(book, out_path, cover=None, images_dir=None, font_dir=None,
         meta_extra.append(f'<dc:rights>{_esc(metadata["rights"])}</dc:rights>')
 
     stamp = modified or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    publisher = metadata.get("publisher") or ""
+    publisher_element = f"<dc:publisher>{_esc(publisher)}</dc:publisher>" if publisher.strip() else ""
     opf = f"""<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="{_esc(metadata.get("language", "bn"))}">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -315,7 +317,7 @@ def build(book, out_path, cover=None, images_dir=None, font_dir=None,
 <dc:title id="title">{_esc(metadata["title"])}</dc:title>
 <dc:creator>{_esc(metadata.get("author", ""))}</dc:creator>
 <dc:language>{_esc(metadata.get("language", "bn"))}</dc:language>
-<dc:publisher>{_esc(metadata.get("publisher", ""))}</dc:publisher>
+{publisher_element}
 <dc:date>{_esc(metadata.get("date") or datetime.date.today().isoformat())}</dc:date>
 {chr(10).join(meta_extra)}
 <meta property="dcterms:modified">{stamp}</meta>
