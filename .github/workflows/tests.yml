@@ -11,20 +11,27 @@ permissions:
 
 jobs:
   test:
-    name: Python ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.12", "3.13"]
+        include:
+          # 3.9 is gone from ubuntu-latest (26.04); 22.04 still ships builds.
+          - python: "3.9"
+            os: ubuntu-22.04
+          - python: "3.12"
+            os: ubuntu-latest
+          - python: "3.13"
+            os: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - name: Compile
         run: python -m py_compile pipeline.py booklib/*.py booklib/providers/*.py
       - name: Unit tests
         run: python -m unittest discover -s tests -v
-      - name: Doctor (tools are optional)
+      - name: Doctor (external tools are optional)
         run: python pipeline.py doctor
