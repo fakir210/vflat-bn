@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Questions about your book or device
+    url: https://github.com/fakir210/vflat-bn/discussions
+    about: Ask in Discussions; issues are for reproducible bugs and concrete tasks.
   - name: Contributing guide
     url: https://github.com/fakir210/vflat-bn/blob/main/CONTRIBUTING.md
     about: Setup, data rules, and the kinds of help that matter most.
