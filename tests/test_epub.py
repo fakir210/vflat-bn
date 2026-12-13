@@ -52,6 +52,27 @@ class EpubTests(TempDirTest):
             spine = opf.findall(".//opf:spine/opf:itemref", ns)
             self.assertGreaterEqual(len(spine), 5)
 
+    def test_publisher_metadata_is_only_written_when_nonblank(self):
+        publisher_tag = ".//{http://purl.org/dc/elements/1.1/}publisher"
+        for label, include, value in (
+            ("missing", False, None),
+            ("empty", True, ""),
+            ("whitespace", True, "  \t"),
+            ("provided", True, "প্রকাশক & সহযোগী"),
+        ):
+            with self.subTest(case=label):
+                book = sample_book()
+                if include:
+                    book["metadata"]["publisher"] = value
+                else:
+                    book["metadata"].pop("publisher")
+                out = self.path(f"publisher-{label}.epub")
+                epub.build(book, out)
+                with zipfile.ZipFile(out) as archive:
+                    opf = ET.fromstring(archive.read("OEBPS/content.opf"))
+                expected = [value] if label == "provided" else []
+                self.assertEqual([element.text for element in opf.findall(publisher_tag)], expected)
+
     def test_cover_and_image(self):
         cover = self.path("cover.png")
         with open(cover, "wb") as f:
