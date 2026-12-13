@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+raw/
+work/
+out/
+corpus/
+dict/
+*.epub
+*.log

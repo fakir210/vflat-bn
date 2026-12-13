@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest a capability, a new format, or better Bengali text handling.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the book, the device, or the workflow, not just the feature name.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you tried
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - OCR provider
+        - Phone / ADB workflow
+        - Structure and headings
+        - Dictionary and proofreading
+        - EPUB output
+        - Data / frequency corpus
+        - Packaging and CLI
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Example input / expected output
+      description: A short before/after sample makes the request much easier to implement.
+      render: text

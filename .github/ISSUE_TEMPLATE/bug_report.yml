@@ -1,0 +1,72 @@
+name: Bug report
+description: Something failed, produced wrong Bengali text, or made an invalid EPUB.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please remove API keys and personal paths before pasting logs.
+        If this is a security issue, use private vulnerability reporting instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you get?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact command
+      render: shell
+      placeholder: python3 pipeline.py proofread --book work/book.json --dict dict/...
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "`python3 pipeline.py doctor` output"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Smallest input that reproduces it
+      description: |
+        A few lines of exported text, a page JSON, or a paragraph plus the wrong
+        correction is ideal. Do not upload a whole copyrighted book.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: output of `python3 pipeline.py --version` or a commit hash
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - vFlat import
+        - Google Vision OCR
+        - Tesseract OCR
+        - Chapter / heading assembly
+        - Dictionary proofreading
+        - EPUB output
+        - ADB pull
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed secrets from logs.
+          required: true
+        - label: I searched existing issues.
+          required: true
+        - label: The input can be shared publicly.
+          required: true
