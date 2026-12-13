@@ -32,6 +32,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Source runs keep their existing defaults; the installed command writes relative to the workspace.
+DICT_DIR = os.path.join(HERE if __name__ == "__main__" else ".", "dict")
 sys.path.insert(0, HERE)
 
 from booklib import __version__, adb, corpus, epub, numbers, proofread, segment  # noqa: E402
@@ -117,7 +119,7 @@ def cmd_doctor(args):
     key = any(os.environ.get(n) for n in
               ("GOOGLE_VISION_API_KEY", "GOOGLE_CLOUD_VISION_KEY", "GOOGLE_API_KEY"))
     print(f"Google key: {'set' if key else 'not set (export GOOGLE_VISION_API_KEY)'}")
-    dict_dir = os.path.join(HERE, "dict")
+    dict_dir = DICT_DIR
     if os.path.isdir(dict_dir):
         found = [f for f in sorted(os.listdir(dict_dir)) if f.endswith((".txt", ".dic", ".csv", ".json"))]
         print(f"dictionaries: {', '.join(found) if found else 'none yet (pipeline.py fetch-dict)'}")
@@ -438,14 +440,14 @@ def build_parser():
                        help="download public-domain Bengali EPUBs and mine word frequencies")
     d.add_argument("--out", default="corpus")
     d.add_argument("--limit", type=int, default=25)
-    d.add_argument("--freq-out", default=os.path.join(HERE, "dict", "frequency.tsv"))
+    d.add_argument("--freq-out", default=os.path.join(DICT_DIR, "frequency.tsv"))
     d.add_argument("--no-mine", dest="mine", action="store_false")
     d.add_argument("--force", action="store_true")
     d.set_defaults(func=cmd_fetch_corpus, mine=True)
 
     d = sub.add_parser("fetch-dict", help="download a public Bengali word list")
     d.add_argument("--which", choices=sorted(DICT_FILES), default="439")
-    d.add_argument("--out", default=os.path.join(HERE, "dict"))
+    d.add_argument("--out", default=DICT_DIR)
     d.add_argument("--force", action="store_true")
     d.set_defaults(func=cmd_fetch_dict)
     return p

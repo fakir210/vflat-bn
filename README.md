@@ -25,6 +25,21 @@ offline OCR.
 
 ---
 
+## Install the CLI
+
+From a copy of this repository, run:
+
+```bash
+pipx install .
+vflat-bn doctor
+```
+
+The new command takes the same arguments as `python3 pipeline.py`. Commands
+run from the working directory; the installed CLI puts downloaded dictionaries
+and frequency data in that directory's `dict/` unless you specify another path.
+The bundled Bengali fonts are included. Dictionaries and books are not.
+Use `pipx install '.[pdf]'` if you need the optional PDF dependency.
+
 ## Quick start
 
 ```bash

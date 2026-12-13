@@ -15,6 +15,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 DEFAULT_FONT_DIRS = [
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts"),
     os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts"),
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                  "vol34", "epub", "fonts"),

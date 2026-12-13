@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vflat-bn"
+description = "Turn Bengali scans into structured EPUBs"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "assets/fonts/OFL.txt"]
+dynamic = ["version"]
+dependencies = []
+
+[project.optional-dependencies]
+pdf = ["pymupdf"]
+
+[project.scripts]
+vflat-bn = "pipeline:main"
+
+[tool.setuptools]
+py-modules = ["pipeline"]
+packages = ["booklib", "booklib.providers", "booklib.fonts"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+"booklib.fonts" = "assets/fonts"
+
+[tool.setuptools.package-data]
+"booklib.fonts" = ["*.ttf", "OFL.txt"]
+
+[tool.setuptools.dynamic]
+version = {attr = "booklib.__version__"}

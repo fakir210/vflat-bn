@@ -8,3 +8,8 @@ corpus/
 dict/
 *.epub
 *.log
+
+# Python packaging outputs
+/build/
+/dist/
+/*.egg-info/
