@@ -5,7 +5,8 @@ Supported inputs (auto-detected):
   * plain text, one word per line, optionally "word<TAB>frequency"
   * CSV/TSV  word[,frequency]  (header optional)
   * JSON  {"word": freq, ...} or [{"word": ..., "freq": ...}] or ["word", ...]
-  * any of the above gzipped
+  * StarDict .ifo + .idx + .dict or .dict.dz  -- word membership
+  * plain text and JSON may be gzipped
 
 A 1,000,000-word list loads in a few seconds and stays a couple of hundred
 megabytes; lookups are O(1) hash membership tests.
@@ -18,8 +19,12 @@ import io
 import json
 import os
 import re
+import shutil
+import struct
 import sys
+import tempfile
 import unicodedata
+from contextlib import contextmanager
 
 from .unicode_bn import dictionary_key
 
@@ -93,6 +98,8 @@ def load(path: str, expand_affixes: bool = True, limit: int = 8_000_000) -> Lexi
     if not os.path.exists(path):
         raise FileNotFoundError(path)
     lower = path.lower()
+    if lower.endswith(".ifo"):
+        return _load_stardict(path, limit)
     if lower.endswith(".dic"):
         lex = _load_hunspell(path, expand_affixes, limit)
     elif lower.endswith(".json") or lower.endswith(".json.gz"):
@@ -184,6 +191,88 @@ def _load_json(path: str) -> Lexicon:
                     if key:
                         words[key] = _to_int(item.get("freq") or item.get("frequency") or 0)
     return Lexicon(words, path)
+
+
+# --------------------------------------------------------------------------
+# StarDict .ifo / .idx / .dict[.dz]
+# --------------------------------------------------------------------------
+
+@contextmanager
+def _stardict_body(base):
+    plain = base + ".dict"
+    if os.path.isfile(plain):
+        with open(plain, "rb") as source:
+            yield source
+    else:
+        # dictzip is gzip-compatible. One pass to a temporary file keeps
+        # indexing efficient even when entry offsets are not sorted.
+        with gzip.open(plain + ".dz", "rb") as source, tempfile.TemporaryFile() as decoded:
+            shutil.copyfileobj(source, decoded)
+            yield decoded
+
+
+def _stardict_first_text(payload, sequence):
+    """Return the first supported textual field from one definition."""
+    if sequence:
+        if sequence[0] not in "mlgt":
+            return ""
+        if len(sequence) == 1:
+            # The last (here only) field has no required terminator.
+            return payload.rstrip(b"\0").decode("utf-8")
+    else:
+        # With no common sequence, each entry starts with its own type.
+        if not payload or payload[0] not in b"mlgt":
+            return ""
+        payload = payload[1:]
+    field, separator, _ = payload.partition(b"\0")
+    return field.decode("utf-8") if separator else ""
+
+
+def _load_stardict(path, limit):
+    meta = {}
+    with open(path, encoding="utf-8-sig") as source:
+        for line in source:
+            key, separator, value = line.partition("=")
+            if separator:
+                meta[key.strip()] = value.strip()
+    try:
+        word_count = int(meta.get("wordcount", ""))
+    except ValueError:
+        raise ValueError("Missing or invalid StarDict wordcount") from None
+    if word_count < 0:
+        raise ValueError("StarDict wordcount must be non-negative")
+    if meta.get("idxoffsetbits", "32") != "32":
+        raise ValueError("StarDict requires 32-bit index offsets")
+    sequence = meta.get("sametypesequence", "")
+    lex = Lexicon(source=meta.get("bookname") or os.path.basename(path))
+    base = os.path.splitext(path)[0]
+    with open(base + ".idx", "rb") as source:
+        index = source.read()
+
+    with _stardict_body(base) as body:
+        body_size = body.seek(0, os.SEEK_END)
+        start = 0
+        for _ in range(word_count):
+            if len(lex) >= limit:
+                break
+            end = index.find(b"\0", start)
+            if end < 0 or end + 9 > len(index):
+                break
+            offset, size = struct.unpack_from(">II", index, end + 1)
+            spelling = index[start:end]
+            start = end + 9
+            if not spelling or not size or offset + size > body_size:
+                continue
+            body.seek(offset)
+            try:
+                word = spelling.decode("utf-8")
+                definition = _stardict_first_text(body.read(size), sequence)
+            except UnicodeDecodeError:
+                continue
+            if definition.strip():
+                # The format describes definitions rather than frequencies.
+                lex.add(word)
+    return lex
 
 
 # --------------------------------------------------------------------------

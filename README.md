@@ -201,7 +201,14 @@ Page JSON (one file per page) has the shape
 | `.txt` | one word per line; optional `word<TAB>count` |
 | `.csv` / `.tsv` | `word,freq` or `word\tfreq`; header optional |
 | `.json` | `{"word": freq}`, `[{"word":..., "freq":...}]`, or `["word"]` |
-| `.gz` | any of the above, gzipped |
+| `.gz` | Compressed plain text or JSON |
+| `.ifo` + `.idx` + `.dict` or `.dict.dz` | StarDict (32-bit index, first field of type `m`/`l`/`g`/`t`); pass the `.ifo` file |
+
+StarDict imports word membership only, not definitions or frequency counts. Keep
+the three files next to each other and pass the uncompressed `.ifo` path to
+`--dict`. The `.idx` stays uncompressed; only the definition body can be
+dictzip-compressed (`.dict.dz`). Entries starting with unsupported field
+types are skipped, and later fields are not read.
 
 ### Where to get Bengali words
 
