@@ -76,7 +76,7 @@ pip install pymupdf                    # PDF input for Google Vision
 |---|---|
 | `pipeline.py` | CLI and command wiring |
 | `booklib/unicode_bn.py` | normalization, tokens, confusions, quotes |
-| `booklib/dictionary.py` | dictionary loaders and affix expansion |
+| `booklib/dictionary.py` | dictionary loaders (including StarDict `.ifo`/`.idx`/`.dict[.dz]`) and affix expansion |
 | `booklib/proofread.py` | candidates, confidence, reports, audit |
 | `booklib/segment.py` | pages to chapters, headings, TOC |
 | `booklib/epub.py` | EPUB 3 builder and validator |
