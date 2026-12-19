@@ -26,15 +26,18 @@ _MATRA_RANGE = "\u09bc\u09be-\u09cd\u09d7\u09e2\u09e3"
 
 # Characters an OCR engine regularly swaps in Bengali print. Mappings are
 # treated as symmetric by confusion_map().
+# Issue #4: Tesseract read রেসটির as রাসটির (া/ে matra), and the corrector
+# instead applied বাসটির via a ব/র initial-letter swap. ব/র is therefore not
+# listed here: both are common initials, so swapping them readily produces a
+# different real word (বাস/রাস, বাজ/রাজ). The attested া/ে swap is listed.
 _CONFUSIONS = {
     "শ": "ষস", "ষ": "শস", "স": "শষ",
     "ন": "ণ", "ণ": "ন",
-    "ব": "র", "র": "ব",
     "দ": "ড", "ড": "দঢ", "ঢ": "ড",
     "ত": "ৎ", "ৎ": "ত",
     "য": "য়", "য়": "য",
     "ই": "ঈ", "ঈ": "ই", "উ": "ঊ", "ঊ": "উ", "ঋ": "রি",
-    "ে": "ৈ", "ৈ": "ে", "ো": "ৌ", "ৌ": "ো", "ু": "ূ", "ূ": "ু",
+    "া": "ে", "ে": "াৈ", "ৈ": "ে", "ো": "ৌ", "ৌ": "ো", "ু": "ূ", "ূ": "ু",
     "ং": "ঁঃ", "ঁ": "ং", "ঃ": "ং",
     "চ": "ছ", "ছ": "চ", "জ": "ঝ", "ঝ": "জ",
     "ফ": "বভ", "ভ": "ধফ", "ধ": "ভ",

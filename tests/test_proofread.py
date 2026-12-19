@@ -37,6 +37,26 @@ class ProofreadTests(unittest.TestCase):
         self.assertEqual(split[0]["suggestion"], "কাজ করে")
         self.assertFalse(split[0]["applied"])
 
+    def test_issue4_ras_tir_is_race_not_bus(self):
+        # Issue #4: Tesseract output রাসটির in "বিরক্ত হয়ে গেছে রাসটির ওপর"
+        # was repaired to বাসটির (applied, 0.91); it should be রেসটির (a race).
+        # The attested OCR error is the া/ে matra, not a ব/র initial swap, so
+        # রেসটির is generated and বাসটির is not offered even when both words
+        # are in the dictionary.
+        from booklib.dictionary import Lexicon
+        lex = Lexicon()
+        for word in ("বিরক্ত", "হয়ে", "গেছে", "ওপর", "বাসটির", "রেসটির"):
+            lex.add(word)
+        out, corrections = proofread.correct_paragraph(
+            "বিরক্ত হয়ে গেছে রাসটির ওপর", proofread.Corrector(lex), 0.9)
+        self.assertEqual(out, "বিরক্ত হয়ে গেছে রেসটির ওপর")
+        self.assertEqual(len(corrections), 1)
+        self.assertEqual(corrections[0]["original"], "রাসটির")
+        self.assertEqual(corrections[0]["suggestion"], "রেসটির")
+        self.assertNotEqual(corrections[0]["suggestion"], "বাসটির")
+        self.assertTrue(corrections[0]["applied"])
+        self.assertEqual(corrections[0]["reason"], "confusion")
+
     def test_known_word_untouched(self):
         out, corrections = self.fix("এটি একটি বই।")
         self.assertEqual(out, "এটি একটি বই।")
