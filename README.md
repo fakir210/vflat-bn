@@ -91,6 +91,10 @@ vFlat's share screen:
 python3 pipeline.py pull --dest raw/vflat --path /sdcard/MyFolder
 ```
 
+If you ran this against a real phone, please report the result (pass or fail)
+with the **Phone pull test** issue template: Android version, vFlat version,
+export type, and the on-device folder. That is what issue #2 is collecting.
+
 ### What vFlat's text export is (and is not)
 
 - TXT is **plain text**: no paragraphs, headings, or geometry. Blank lines,

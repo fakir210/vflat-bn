@@ -1,0 +1,79 @@
+name: Phone pull test
+description: Ran `pipeline.py pull` against a real Android phone. Failing reports are just as useful as passing ones.
+title: "[phone-test] "
+labels: ["adb", "testing"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove personal file names before posting. A failing case is just as
+        useful as a passing one.
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model and Android version
+      placeholder: Pixel 6, Android 14
+    validations:
+      required: true
+  - type: input
+    id: vflat_version
+    attributes:
+      label: vFlat version
+      description: Shown in the vFlat app under settings or about.
+      placeholder: "e.g. 2.5.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: export_type
+    attributes:
+      label: Which export did you use?
+      options:
+        - TXT
+        - DOCX
+        - ZIP
+    validations:
+      required: true
+  - type: input
+    id: folder
+    attributes:
+      label: On-device folder shown in vFlat's share screen
+      placeholder: /sdcard/Download
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Did `pull` find the file?
+      options:
+        - Yes, files were pulled
+        - No, nothing was found
+        - Pull partly failed (some files missing)
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of the pull command
+      render: shell
+      placeholder: python3 pipeline.py pull --dest raw/vflat
+      description: Paste the full output, including any error.
+    validations:
+      required: true
+  - type: textarea
+    id: ls_output
+    attributes:
+      label: If it failed, output of `adb shell ls -1 /sdcard/Download`
+      render: shell
+      description: Paste only the relevant names, and remove anything personal.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Non-default export folder, USB quirks, vFlat behaviour worth noting.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed personal file names from the output.
+          required: true

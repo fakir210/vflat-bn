@@ -99,8 +99,15 @@ def cmd_doctor(args):
     print(f"adb:        {adb_path or 'NOT FOUND  (brew install android-platform-tools)'}")
     if adb_path:
         try:
-            for d in adb.devices(adb_path):
+            devs = adb.devices(adb_path)
+            for d in devs:
                 print(f"  device:   {d['serial']} {d['state']} {d.get('model', '')}")
+            if not devs:
+                print("  devices:  none connected (USB cable + USB debugging needed)")
+            elif any(d["state"] == "unauthorized" for d in devs):
+                print("  hint:     accept the RSA fingerprint prompt on the phone")
+            elif any(d["state"] == "offline" for d in devs):
+                print("  hint:     reconnect the cable or run 'adb kill-server'")
         except Exception as exc:
             print(f"  devices:  error: {exc}")
     try:
