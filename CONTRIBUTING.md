@@ -26,7 +26,9 @@ Run the pipeline, then attach a few rows from `proofreading.tsv`:
 |---|---|---|---|
 | `রাসটির` | `বাসটির` | yes | `রেসটির` (context: a race) |
 
-That single row is enough to improve the confusion rules.
+That single row is enough to improve the confusion rules. Save it to a TSV and
+pass it back with `--feedback` (see the README) to have the fix applied on the
+next run, or attach it to an issue so the rules can be improved for everyone.
 
 ### 3. Improve the word data
 
@@ -60,7 +62,7 @@ python3 pipeline.py doctor
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: 50 tests, all passing in under a second.
+Expected: all tests passing in under a second.
 
 Optional tools:
 

@@ -103,7 +103,7 @@ def _nukta_variants(word: str):
 class Corrector:
     def __init__(self, lexicon: Lexicon, corpus: Lexicon = None,
                  keep=(), min_confidence: float = 0.90, max_candidates: int = 400,
-                 variants: bool = True):
+                 variants: bool = True, overrides=None):
         self.lex = lexicon
         self.corpus = corpus or Lexicon({}, "none")
         self.keep = set(k.strip() for k in keep if k and k.strip())
@@ -112,6 +112,10 @@ class Corrector:
         # In-dictionary OCR variants (e.g. হযেছে) can only be spotted when a
         # frequency table says the spelling is essentially unused.
         self.variants = variants
+        # Human-confirmed fixes from a feedback TSV. They are authoritative and
+        # applied even to words the dictionary already accepts.
+        self.overrides = {U.dictionary_key(k): v for k, v in (overrides or {}).items()
+                          if k and v}
 
     # -- scoring ---------------------------------------------------------
     def _freq_boost(self, word: str) -> float:
@@ -182,6 +186,10 @@ class Corrector:
     def suggest(self, word: str):
         """Return best {suggestion, confidence, reason, alternatives} or None."""
         key = U.dictionary_key(word)
+        override = self.overrides.get(key)
+        if override:
+            return {"suggestion": override, "confidence": 0.99,
+                    "reason": "feedback", "action": "sub", "alternatives": []}
         if len(key) < 2 or key in self.keep or key in self.lex:
             return None
         if not U.has_bengali_letter(key):
@@ -249,7 +257,10 @@ def correct_paragraph(text: str, corrector: Corrector, apply_threshold=None):
             continue
 
         in_lexicon = key in corrector.lex
-        result = corrector.suggest_variant(tok) if in_lexicon else corrector.suggest(tok)
+        if key in corrector.overrides:
+            result = corrector.suggest(tok)
+        else:
+            result = corrector.suggest_variant(tok) if in_lexicon else corrector.suggest(tok)
         if result is None and not in_lexicon:
             # try joining with the following token: "এক শব্দ" -> "একশব্দ"
             if idx + 1 < len(tokens):
@@ -293,12 +304,13 @@ def _iter_paragraphs(book):
 
 
 def run(book, lexicon: Lexicon, min_confidence: float = 0.90,
-        keep=(), apply: bool = True, dry_run: bool = False, variants: bool = True):
+        keep=(), apply: bool = True, dry_run: bool = False, variants: bool = True,
+        overrides=None):
     """Proofread a book dict in place (unless dry_run). Returns a report dict."""
     full_text = "\n".join(p for _, _, _, p in _iter_paragraphs(book))
     corpus = corpus_lexicon(full_text)
     corrector = Corrector(lexicon, corpus, keep=keep, min_confidence=min_confidence,
-                          variants=variants)
+                          variants=variants, overrides=overrides)
 
     all_corrections = []
     applied = 0
