@@ -40,6 +40,16 @@ class UnicodeTests(unittest.TestCase):
         self.assertIn("স", conf["শ"])
         self.assertIn("শ", conf["স"])
 
+    def test_aa_e_matra_confusion_without_ba_ra(self):
+        # Issue #4: রেসটির read by Tesseract as রাসটির is a া/ে matra swap.
+        conf = U.confusion_map()
+        self.assertIn("ে", conf["া"])
+        self.assertIn("া", conf["ে"])
+        # ব/র must not be offered: as initials both form common words, and
+        # the swap turned রাসটির into the unrelated বাসটির.
+        self.assertNotIn("ব", conf.get("র", set()))
+        self.assertNotIn("র", conf.get("ব", set()))
+
     def test_bounded_edit_distance(self):
         self.assertEqual(U.bounded_edit_distance("বই", "বই"), 0)
         self.assertEqual(U.bounded_edit_distance("বই", "বইটি"), 2)
