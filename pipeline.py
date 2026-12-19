@@ -34,7 +34,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from booklib import __version__, adb, corpus, epub, numbers, proofread, segment  # noqa: E402
+from booklib import __version__, adb, corpus, epub, feedback, numbers, proofread, segment  # noqa: E402
 from booklib import unicode_bn as U  # noqa: E402
 from booklib.dictionary import Lexicon  # noqa: E402
 from booklib.dictionary import load as load_dictionary  # noqa: E402
@@ -181,6 +181,11 @@ def cmd_proofread(args):
     os.makedirs(out_dir, exist_ok=True)
 
     keep = _read_lines(args.keep)
+    overrides = None
+    if args.feedback:
+        rows = feedback.load(os.path.expanduser(args.feedback))
+        overrides = feedback.overrides(rows)
+        print(f"feedback: {len(rows)} row(s), {len(overrides)} override(s) from {args.feedback}")
     if args.dict:
         lex = load_dictionary(os.path.expanduser(args.dict),
                               expand_affixes=not args.no_affixes)
@@ -207,7 +212,7 @@ def cmd_proofread(args):
     else:
         report = proofread.run(book, lex, min_confidence=args.min_confidence,
                                keep=keep, apply=not args.no_apply,
-                               variants=not args.no_variants)
+                               variants=not args.no_variants, overrides=overrides)
 
     issues = proofread.audit(book)
     proofread.write_review(report, os.path.join(out_dir, "proofreading.tsv"))
@@ -280,9 +285,14 @@ def cmd_run(args):
         if args.freq:
             lex.merge_frequencies(corpus.load_counts(os.path.expanduser(args.freq)))
         print(f"dictionary: {lex.summary()}")
+        overrides = None
+        if args.feedback:
+            rows = feedback.load(os.path.expanduser(args.feedback))
+            overrides = feedback.overrides(rows)
+            print(f"feedback: {len(rows)} row(s), {len(overrides)} override(s)")
         report = proofread.run(book, lex, min_confidence=args.min_confidence,
                                keep=_read_lines(args.keep),
-                               variants=not args.no_variants)
+                               variants=not args.no_variants, overrides=overrides)
         proofread.write_review(report, os.path.join(work, "proofreading.tsv"))
         proofread.write_summary(report, os.path.join(work, "proofreading.md"))
         proofread.write_corrections(report, os.path.join(work, "corrections.json"))
@@ -403,6 +413,8 @@ def build_parser():
     d.add_argument("--dict", help=".dic/.aff, .txt, .csv or .json word list")
     d.add_argument("--freq", help="word<TAB>count table mined from a corpus")
     d.add_argument("--keep", help="proper nouns to leave alone, one per line")
+    d.add_argument("--feedback",
+                   help="TSV of human fixes: original<TAB>suggestion<TAB>applied<TAB>correct")
     d.add_argument("--min-confidence", type=float, default=0.9)
     d.add_argument("--no-apply", action="store_true")
     d.add_argument("--no-affixes", action="store_true")
@@ -428,6 +440,7 @@ def build_parser():
     d.add_argument("--dict")
     d.add_argument("--freq")
     d.add_argument("--keep")
+    d.add_argument("--feedback")
     d.add_argument("--min-confidence", type=float, default=0.9)
     d.add_argument("--no-affixes", action="store_true")
     d.add_argument("--no-variants", action="store_true")

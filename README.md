@@ -286,6 +286,21 @@ long paragraphs with no sentence terminator.
 Useful flags: `--keep proper_nouns.txt` (one per line), `--no-apply` (report
 only), `--no-variants`, `--no-affixes`, `--min-confidence 0.95`.
 
+### Feeding back wrong corrections
+
+When a row in `proofreading.tsv` is wrong, save the corrected row to a TSV and
+pass it with `--feedback`. Columns are `original`, `suggestion`, `applied`,
+`correct` (header optional; 2 to 4 columns read positionally):
+
+```
+রাসটির	বাসটির	yes	রেসটির
+```
+
+Each `original -> correct` pair becomes authoritative: it is applied at high
+confidence even when the dictionary already accepts the original word, and it
+is listed in `proofreading.tsv` with reason `feedback`. Works on `proofread`
+and `run`.
+
 Honest expectation: on 40 pages of noisy Tesseract output, 14 repairs were
 applied; about 12 were right, 1 debatable, 1 wrong (`রাসটির` → `বাসটির`).
 Always skim `proofreading.tsv` before publishing — that is what it is for.
@@ -340,7 +355,7 @@ not.
 python3 -m unittest discover -s tests -v
 ```
 
-50 tests cover Unicode normalization (including nukta composition), dictionary
+56 tests cover Unicode normalization (including nukta composition), dictionary
 loaders (plain/CSV/JSON/Hunspell affixes), OCR response parsing, page layout and
 heading detection, proofreading rules, number words, EPUB structure, and a full
 CLI end-to-end run. Fixtures live in `tests/fixtures/`.
@@ -413,7 +428,7 @@ Fonts are bundled under `assets/fonts/` (Noto Serif Bengali, SIL OFL 1.1);
 Issues and pull requests are welcome. Start with
 [`CONTRIBUTING.md`](CONTRIBUTING.md); it explains:
 
-- how to run the 50 tests (no dependencies, under a second);
+- how to run the tests (no dependencies, under a second);
 - the data rules (no copyrighted books, no GPL dictionary in git);
 - the highest-value help: real vFlat exports, wrong-correction examples, and a
   modern frequency list;
