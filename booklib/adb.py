@@ -97,8 +97,20 @@ def pull(dest_dir: str, serial=None, extra_paths=(), adb=None):
             "  brew install android-platform-tools\n"
             "then enable Developer options -> USB debugging on the phone."
         )
-    devs = [d for d in devices(adb) if d["state"] == "device"]
+    all_devs = devices(adb)
+    devs = [d for d in all_devs if d["state"] == "device"]
     if not devs:
+        if any(d["state"] == "unauthorized" for d in all_devs):
+            raise SystemExit(
+                "Phone is connected but USB debugging is not authorised. "
+                "Unlock the phone and accept the RSA fingerprint prompt, "
+                "then rerun."
+            )
+        if any(d["state"] == "offline" for d in all_devs):
+            raise SystemExit(
+                "Phone shows as 'offline'. Unplug and reconnect the USB "
+                "cable, or run 'adb kill-server' and retry."
+            )
         raise SystemExit(
             "No authorised Android device. Connect the USB cable, enable "
             "'USB debugging', and accept the RSA prompt on the phone."
@@ -115,7 +127,7 @@ def pull(dest_dir: str, serial=None, extra_paths=(), adb=None):
         proc = _shell(adb, serial, f'ls -1 "{directory}" 2>/dev/null')
         if proc.returncode != 0 or not proc.stdout.strip():
             continue
-        names = [n.strip() for n in proc.stdout.splitlines() if n.strip()]
+        names = [n.strip().strip("\r") for n in proc.stdout.splitlines() if n.strip()]
         matching = [n for n in names if n.lower().endswith(EXTS)]
         if not matching:
             continue
@@ -141,7 +153,7 @@ def pull(dest_dir: str, serial=None, extra_paths=(), adb=None):
                                   f'2>/dev/null')
         if proc.returncode != 0:
             continue
-        for src in (l.strip() for l in proc.stdout.splitlines() if l.strip()):
+        for src in (l.strip().strip("\r") for l in proc.stdout.splitlines() if l.strip()):
             if src in seen or "/" not in src:
                 continue
             seen.add(src)
